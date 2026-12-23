@@ -175,6 +175,15 @@ not by these warnings.
    them. Never rebase commits that are already published — use a merge
    there.
 
+9. **Commit only what the task touched — stage explicit paths, never
+   `git add -A`.** The repo accumulates WIP from parallel agent tasks (skill,
+   agent, and doc edits), so an unqualified add sweeps unrelated changes into
+   your commit under a misleading message. `git status --short` first, `git add`
+   the exact files, commit, then `git push origin master`. Report any unrelated
+   modified/untracked files you left unstaged so the user can commit them
+   separately. Commit messages follow the house style: short lowercase summary,
+   no conventional-commit prefix.
+
 ## Reinstall checklist (`init-software.txt`)
 
 `init-software.txt` at the repo root is the reinstall checklist for software

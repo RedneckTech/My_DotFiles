@@ -1,6 +1,6 @@
 ---
 name: ai-setup-docs
-description: Use when updating AI setup docs in ~/.user_config/sys_docs/AI_DOCs/.
+description: Use when updating docs in ~/.user_config/sys_docs/.
 version: 1.0.0
 author: Jacob Pfeiff (RedneckTech)
 license: MIT
@@ -11,13 +11,19 @@ metadata:
     related_skills: []
 ---
 
-# AI Setup Documentation
+# System & AI Setup Documentation
 
-The user's entire AI/LLM tooling stack is documented as markdown in
-`~/.user_config/sys_docs/AI_DOCs/` (live in the git repo `~/.user_config/`,
-NOT under `~/.user_config/home/`). After ANY change to the AI setup (configs, agents,
-skills, MCP servers, pipelines, cron), update the relevant doc before finishing
-the task. The convention is recorded in persistent memory.
+`~/.user_config/sys_docs/` holds ALL of the user's system docs, git-tracked in
+the `~/.user_config/` repo (NOT under `~/.user_config/home/`). Three trees:
+
+- `AI_DOCs/` — the AI/LLM tooling stack (OpenCode, Hermes, Claude Code, Codex,
+  LLMDoc, local llama.cpp). Update after ANY change to configs, agents, skills,
+  MCP servers, pipelines, or cron.
+- `workstation_docs/` — the desktop host (`jacob-x570aorusultra`).
+- `laptop_docs/` — the laptop host.
+
+After any change to the thing a doc describes, update the relevant doc before
+finishing the task, then commit and push (see "Commit & push").
 
 ## Doc files
 
@@ -28,6 +34,26 @@ the task. The convention is recorded in persistent memory.
 - `04-hermes-agent.md` — config.yaml, model, skills catalog, active secrets
 - `05-claude-code.md` — skills (now symlinked into the repo)
 - `06-codex.md` — config.toml, trusted projects
+
+## Host docs (workstation_docs/ and laptop_docs/)
+
+When the task is "update this system's docs" or "the installed software list",
+the target is the CURRENT HOST's tree, not `AI_DOCs/`:
+
+- `workstation_docs/` = desktop (`jacob-x570aorusultra`); `laptop_docs/` = laptop.
+- Both share a numbered layout: `01-system-and-hardware.md`,
+  `02-installed-software.md`, `03-configs-and-dotfiles.md`,
+  `04-systemd-and-services.md`, `05-desktop-settings.md`, plus `README.md`
+  (laptop adds `06-mcp-servers.md`).
+- The **installed software list** is `02-installed-software.md`. Two edits for a
+  new tool: add the binary to the `~/.local/bin` backtick list, and add a
+  dedicated `## <topic> (built from source)` section for anything compiled from
+  source (llama.cpp, nvtop, hercules) — build flags, `--prefix`, install layout,
+  and how it resolves at runtime. A package-manager install only needs its
+  apt/snap/flatpak/brew entry.
+- Re-probe the live state before writing (actual `--version` output, install
+  paths, module counts) — these docs go stale fast; never write versions from
+  memory.
 
 ## Architecture facts (get these right)
 
@@ -73,6 +99,13 @@ for r in c.execute('''select d.source_name,count(c.id) from documents d left joi
 # symlinks (keep the map current)
 find ~ -maxdepth 2 -type l 2>/dev/null | while read l; do t=$(readlink "$l"); case "$t" in *user_config*) echo "$l -> $t";; esac; done
 ```
+
+## Commit & push
+
+After editing docs (or skills), commit in `~/.user_config/` and push to
+`origin master`, scoping the commit to the files this task touched (stage
+explicit paths, never `git add -A`). The full git workflow and the house
+commit-message style live in the `dotfiles-management` skill.
 
 ## Hard rules
 
