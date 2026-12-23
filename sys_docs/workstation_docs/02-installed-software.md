@@ -5,7 +5,7 @@ before upgrading it, or you'll break a symlink / leave an orphan.
 
 | Manager | Prefix / scope | Notes |
 |---------|---------------|-------|
-| **apt** (`dpkg`) | system | 117 manually-installed packages (the base + user apps) |
+| **apt** (`dpkg`) | system | 118 manually-installed packages (the base + user apps) |
 | **ROCm** (AMD apt repo) | `/opt/rocm-7.2.4` | HIP SDK 7.2.4, `repo.radeon.com` pinned above `universe` (local LLM compute) |
 | **Homebrew** | `/home/linuxbrew/.linuxbrew` | 261 formulae (~20 top-level; the Qt6/mesa/ffmpeg stack lives here) |
 | **snap** | `/snap` | 6 user apps + bases |
@@ -144,6 +144,20 @@ Grouped (full manual list is 117 packages):
 - **Security/util**: `clamav`, `mokutil`, `htop`, `tree`.
 - **CLI niceties** (also some via brew): `fzf`, `ripgrep`, `eza`, `zoxide`,
   `gum`, `lazygit`, `superfile`.
+
+## Vikunja desktop (external .deb)
+
+- **Vikunja desktop** 1.0.0 (amd64) — self-hostable task manager (to-do lists,
+  Kanban, Gantt, CalDAV). Electron frontend, installed from a custom `.deb` at
+  `https://dl.vikunja.io/desktop/v1.0.0/` (`sudo apt install
+  ~/Downloads/vikunja-desktop-v1.0.0.deb`). NOT from an apt repo, so
+  `apt upgrade` will not update it — grab a new `.deb` from `dl.vikunja.io`
+  to upgrade.
+- Installs to `/opt/Vikunja Desktop/`; binary wired to
+  `/usr/bin/vikunja-desktop` via update-alternatives. `.desktop` entry at
+  `/usr/share/applications/vikunja-desktop.desktop`.
+- Sync: connects to a self-hosted Vikunja server ("Custom Server URL") or
+  Vikunja Cloud. No server deployed yet — planned for later.
 
 ## Language servers (LSP) present
 
