@@ -5,7 +5,7 @@ before upgrading it, or you'll break a symlink / leave an orphan.
 
 | Manager | Prefix / scope | Notes |
 |---------|---------------|-------|
-| **apt** (`dpkg`) | system | 118 manually-installed packages (the base + user apps) |
+| **apt** (`dpkg`) | system | 117 manually-installed packages (the base + user apps) |
 | **ROCm** (AMD apt repo) | `/opt/rocm-7.2.4` | HIP SDK 7.2.4, `repo.radeon.com` pinned above `universe` (local LLM compute) |
 | **Homebrew** | `/home/linuxbrew/.linuxbrew` | 261 formulae (~20 top-level; the Qt6/mesa/ffmpeg stack lives here) |
 | **snap** | `/snap` | 6 user apps + bases |
@@ -144,20 +144,6 @@ Grouped (full manual list is 117 packages):
 - **Security/util**: `clamav`, `mokutil`, `htop`, `tree`.
 - **CLI niceties** (also some via brew): `fzf`, `ripgrep`, `eza`, `zoxide`,
   `gum`, `lazygit`, `superfile`.
-
-## AppFlowy desktop (external .deb)
-
-- **AppFlowy** 0.16.0 (amd64) — local-first, Notion-style workspace (docs,
-  databases, Kanban boards, calendar, tasks; project management). AGPL-3.0.
-  Installed from a custom `.deb` on GitHub releases
-  (`github.com/AppFlowy-IO/AppFlowy/releases/download/0.16.0/`). NOT from an
-  apt repo, so `apt upgrade` won't update it — grab a new `.deb` from the
-  GitHub releases to upgrade.
-- Installs to `/usr/lib/AppFlowy/AppFlowy`; `.desktop` entry at
-  `/usr/share/applications/AppFlowy.desktop`.
-- Local-first: runs with no account, data stored locally. Optional sync later
-  via AppFlowy Cloud or a self-hosted AppFlowy Cloud server (Docker; Postgres +
-  S3). Exports CSV/Markdown (CSV imports into Vikunja).
 
 ## Language servers (LSP) present
 
