@@ -114,6 +114,10 @@
     "verified-basic": {
       "path": "~/ai/references/timesharing-basic",
       "description": "AUTHORITATIVE, live-verified TIMESHARING BASIC v3.0.1 docs — read these BEFORE writing or debugging any BASIC program: LANGUAGE_REFERENCE.md (start here), UI_PANELS.md (boxes/TAB/panels), ARRAYS_REFERENCE.md, GOTO_GOSUB_REFERENCE.md, SELECT_CASE_REFERENCE.md, FILE_IO_REFERENCE.md, ISAM_REFERENCE.md, BBS_DATA_REFERENCE.md, STACK_REFERENCE.md, MODERN_PATTERNS_REFERENCE.md, DEF_FN_REFERENCE.md, STRING/MATH/TIME references, STYLE_GUIDE.md. These override basic_manual.md wherever they disagree."
+    },
+    "zig-reference": {
+      "path": "~/ai/references/zig",
+      "description": "AUTHORITATIVE, live-verified Zig 0.17.1 reference — matches the installed ~/.local/bin/zig 0.17.1 exactly. Read BEFORE writing any Zig: NOTES.md (verified gotchas + the 0.17 std.Io rewrite + renames: std.heap.DebugAllocator, std.array_list.Managed, @typeInfo->std.lang.Type, packed-not-bitpack), LANGUAGE_REFERENCE.md (cheat sheet + intro), then the topic doc for the feature (TYPES, COMPTIME, ERRORS, OPTIONALS, CASTING, BUILTINS, MEMORY, BUILD_SYSTEM, C_INTEROP, STRUCTS_TUPLES, ENUMS, UNIONS_OPAQUE, CONTROL_FLOW, POINTERS_SLICES, STYLE_GUIDE). Do NOT trust ziglang.org/documentation/master (0.18.0-dev) or pre-0.17 tutorials whose std.io/std.fs/GeneralPurposeAllocator/ArrayList/@typeInfo APIs are wrong on this box."
     }
   },
   "agent": {

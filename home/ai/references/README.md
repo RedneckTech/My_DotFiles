@@ -17,6 +17,7 @@ A reference belongs here when it is:
 | Directory | Subject | Source |
 |-----------|---------|--------|
 | `timesharing-basic/` | TIMESHARING BASIC/3270BBS v3.0.0 (the 3270 BBS language) | copied from `/media/jpfeiff/BlackBox/3270BBS/basic-learning/` |
+| `zig/` | Zig 0.17.1 language reference | generated from https://ziglang.org/documentation/0.17.1/, verified against the installed `zig 0.17.1` |
 
 ### timesharing-basic/
 
@@ -24,6 +25,14 @@ A reference belongs here when it is:
 `LANGUAGE_REFERENCE.md`; `MANUAL_ERRATA_FOR_DEV.md` lists every place the
 shipped manual (v2.9.2) is wrong. See that directory's `README.md` for the
 full index.
+
+### zig/
+
+24 topic docs (the official 0.17.1 language reference split by feature) plus
+`NOTES.md` (live-verified gotchas and the 0.17 std.Io/stdlib renames) and
+`README.md` (index + trust order). Canonical copy here; the official source
+is the Zig 0.17.1 docs (NOT `master`, which is 0.18.0-dev and diverged). See
+that directory's `README.md` for the full index.
 
 ## Canonical copy
 

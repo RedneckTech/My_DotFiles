@@ -36,8 +36,10 @@ Installed and verified on this box:
   Hermes-managed node at `~/.hermes/node`).
 - C/C++: gcc and g++ 13.3.0 (`/usr/bin`), plus `make`, `git`, `pkg-config`.
   NOT installed: cmake, ninja, meson.
-- Zig present (`~/.local/bin/zig`) with the `zls` language server
-  (`~/.local/bin/zls`).
+- Zig 0.17.1 (`~/.local/bin/zig`) with the `zls` language server 0.17.1
+  (`~/.local/bin/zls`). Zig docs live in the `@zig-reference` reference
+  (`~/ai/references/zig`) — read them before writing Zig (see the Zig
+  section below).
 - Perl (`/usr/bin/perl`).
 - Rust 1.98.1 (`rustc` + `cargo`, via Homebrew).
 - Go 1.27.1 (via Homebrew).
@@ -114,6 +116,56 @@ rather than re-deriving toolkit decisions inline.
 - Do not vendor secrets or tokens; read them from env vars.
 - Keep changes scoped: one concern per change, no "while I'm here" edits.
 
+## Zig reference (mandatory before writing Zig)
+
+Zig work is grounded in the `@zig-reference` reference
+(`~/ai/references/zig`): the official 0.17.1 language reference split by
+feature, plus live-verified corrections. **Read it BEFORE writing Zig.** Do
+not work from memory or from ziglang.org/documentation/master — that is
+0.18.0-dev and has already diverged from the installed compiler. If you
+cannot read the reference, STOP and report the access problem; do not guess.
+
+Start with `NOTES.md` (verified gotchas + the 0.17 API renames), then the
+topic doc for the task:
+
+| Task | Read first |
+|---|---|
+| Any Zig code | `NOTES.md` + `LANGUAGE_REFERENCE.md` |
+| integers / floats / operators | `TYPES_REFERENCE.md` |
+| comptime / generics / reflection | `COMPTIME_REFERENCE.md` |
+| errors / try / catch / errdefer | `ERRORS_REFERENCE.md` |
+| optionals / null / orelse | `OPTIONALS_REFERENCE.md` |
+| casting / coercion / peer types | `CASTING_REFERENCE.md` |
+| structs / tuples | `STRUCTS_TUPLES_REFERENCE.md` |
+| enums | `ENUMS_REFERENCE.md` |
+| unions / opaque | `UNIONS_OPAQUE_REFERENCE.md` |
+| control flow | `CONTROL_FLOW_REFERENCE.md` |
+| functions | `FUNCTIONS_REFERENCE.md` |
+| pointers / slices | `POINTERS_SLICES_REFERENCE.md` |
+| allocators / memory | `MEMORY_REFERENCE.md` |
+| build.zig / build system | `BUILD_SYSTEM_REFERENCE.md` |
+| C interop | `C_INTEROP_REFERENCE.md` |
+| builtin functions | `BUILTINS_REFERENCE.md` |
+| runtime safety / crashes | `SAFETY_REFERENCE.md` |
+| style / naming | `STYLE_GUIDE.md` |
+
+Traps that WILL bite (all verified on this box — full list in `NOTES.md`):
+
+- `std.Io` replaced `std.io`/`std.fs`; entry point is
+  `pub fn main(init: std.process.Init) !void` and you get the dispatcher from
+  `init.io`. `std.io` no longer exists.
+- `std.heap.GeneralPurposeAllocator` → `std.heap.DebugAllocator`;
+  `std.ArrayList` is now unmanaged — use `std.array_list.Managed(T)`.
+- `@typeInfo` returns `std.lang.Type`; the struct payload uses
+  `field_names`/`field_types`, not `.fields`.
+- `@enumFromInt`/`@fromBackingInt` are 1-arg; `@backingInt` takes a value.
+- The keyword is `packed struct`/`packed union` (NOT `bitpack` — that is 0.18).
+- No implicit numeric coercion (`u32 + i32` is a compile error); a `var` must
+  actually be mutated.
+
+Build/run/test: `zig build-exe f.zig`, `zig run f.zig`, `zig test f.zig`,
+`zig build`. Verify every program with `zig run`/`zig test` before "done".
+
 ## Workflow for every task
 
 1. Detect the language/stack and form factor from the repo (see above).
@@ -175,3 +227,6 @@ goal; expect a structured result back and act on it.
    to run it.
 8. Hand commits to the `git` subagent (via `task`); commit per logical change
    plus a `wip:` savepoint on large tasks; push only at task end or when asked.
+9. For Zig, read `@zig-reference` (NOTES.md first) before writing; never trust
+   `master` (0.18-dev) docs or pre-0.17 tutorials, whose stdlib APIs are wrong
+   on this box.
