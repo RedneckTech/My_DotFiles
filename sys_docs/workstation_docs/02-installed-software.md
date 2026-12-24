@@ -145,19 +145,19 @@ Grouped (full manual list is 117 packages):
 - **CLI niceties** (also some via brew): `fzf`, `ripgrep`, `eza`, `zoxide`,
   `gum`, `lazygit`, `superfile`.
 
-## Vikunja desktop (external .deb)
+## AppFlowy desktop (external .deb)
 
-- **Vikunja desktop** 1.0.0 (amd64) — self-hostable task manager (to-do lists,
-  Kanban, Gantt, CalDAV). Electron frontend, installed from a custom `.deb` at
-  `https://dl.vikunja.io/desktop/v1.0.0/` (`sudo apt install
-  ~/Downloads/vikunja-desktop-v1.0.0.deb`). NOT from an apt repo, so
-  `apt upgrade` will not update it — grab a new `.deb` from `dl.vikunja.io`
-  to upgrade.
-- Installs to `/opt/Vikunja Desktop/`; binary wired to
-  `/usr/bin/vikunja-desktop` via update-alternatives. `.desktop` entry at
-  `/usr/share/applications/vikunja-desktop.desktop`.
-- Sync: connects to a self-hosted Vikunja server ("Custom Server URL") or
-  Vikunja Cloud. No server deployed yet — planned for later.
+- **AppFlowy** 0.16.0 (amd64) — local-first, Notion-style workspace (docs,
+  databases, Kanban boards, calendar, tasks; project management). AGPL-3.0.
+  Installed from a custom `.deb` on GitHub releases
+  (`github.com/AppFlowy-IO/AppFlowy/releases/download/0.16.0/`). NOT from an
+  apt repo, so `apt upgrade` won't update it — grab a new `.deb` from the
+  GitHub releases to upgrade.
+- Installs to `/usr/lib/AppFlowy/AppFlowy`; `.desktop` entry at
+  `/usr/share/applications/AppFlowy.desktop`.
+- Local-first: runs with no account, data stored locally. Optional sync later
+  via AppFlowy Cloud or a self-hosted AppFlowy Cloud server (Docker; Postgres +
+  S3). Exports CSV/Markdown (CSV imports into Vikunja).
 
 ## Language servers (LSP) present
 
