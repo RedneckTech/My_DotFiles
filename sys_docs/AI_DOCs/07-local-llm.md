@@ -13,7 +13,7 @@ third provider alongside Zen and Go.
 - Requires the `render` group (and `video`) on the user account to open
   `/dev/kfd`. `jpfeiff` is a member via `sudo usermod -aG render,video jpfeiff`.
 
-## ROCm install (Ubuntu 24.04 / noble)
+## ROCm install (Ubuntu 24.04 / noble — the noble build; repo disabled post-26.04)
 
 AMD's apt repo, pinned above Ubuntu's `universe` (which ships stale ROCm 5.7
 packages under the same names and would otherwise win version resolution):
@@ -30,6 +30,21 @@ sudo apt update && sudo apt install -y rocm-hip-sdk cmake ninja-build
 
 The pin is the one non-obvious step: without it, Ubuntu's `rocminfo` 5.7.1 /
 `rocm-cmake` 6.0.0 / `hipcc` 5.7.1 clash with ROCm 7.2.4's exact-version deps.
+
+### 26.04 upgrade status (2026-12-24)
+
+The 24.04 → 26.04 release upgrade **disabled the ROCm apt source**:
+`/etc/apt/sources.list.d/rocm.list` was renamed `rocm.list.disabled` because
+it couldn't be auto-migrated to a `.sources` file; it still points at `noble`.
+The installed 7.2.4 (noble-built) packages remain on the system and still
+work — verified after the upgrade that `rocminfo`/`rocm-smi` detect the RX
+9070 XT (DID `0x7550`, DRM 3.64). AMD has not yet published a 26.04 build:
+`repo.radeon.com/rocm/apt/latest/dists/` currently lists only `noble/`, so the
+source can't simply be re-pointed at `resolute`. Until AMD ships 26.04, keep
+the existing packages (no updates will arrive) or re-enable the source as a
+`.sources` file pointing at `noble` to keep receiving 7.2.4 updates. The
+`/etc/apt/preferences.d/rocm.pref` pin (priority 1001, origin
+`repo.radeon.com`) is still present but inert while the source is disabled.
 
 ## llama.cpp
 

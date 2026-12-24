@@ -5,21 +5,22 @@ before upgrading it, or you'll break a symlink / leave an orphan.
 
 | Manager | Prefix / scope | Notes |
 |---------|---------------|-------|
-| **apt** (`dpkg`) | system | 117 manually-installed packages (the base + user apps) |
+| **apt** (`dpkg`) | system | 110 manually-installed packages (the base + user apps) |
 | **ROCm** (AMD apt repo) | `/opt/rocm-7.2.4` | HIP SDK 7.2.4, `repo.radeon.com` pinned above `universe` (local LLM compute) |
-| **Homebrew** | `/home/linuxbrew/.linuxbrew` | 261 formulae (~20 top-level; the Qt6/mesa/ffmpeg stack lives here) |
+| **Homebrew** | `/home/linuxbrew/.linuxbrew` | 259 formulae (18 top-level; the Qt6/mesa/ffmpeg stack lives here) |
 | **snap** | `/snap` | 6 user apps + bases |
 | **flatpak** | system | 1 app (RetroArch) |
 | **uv / npm / cargo / go** | `~/.local`, `~/.hermes`, `~/.cargo`, `~/go` | language toolchains + agent-managed tools |
 
 ## Toolchain versions (probe, don't trust these over time)
 
-- C/C++: gcc/g++ 13.3 (`/usr/bin`); `make`, `pkg-config`, `clangd` (apt).
+- C/C++: gcc/g++ 15.2 (`/usr/bin`; gcc 13/14/16 also present as compat);
+  `make`, `pkg-config`, `clangd` (apt).
 - Rust 1.98.1 — via Homebrew (`/home/linuxbrew/.linuxbrew/bin/{rustc,cargo}`).
 - Go 1.27.1 — via Homebrew (`/home/linuxbrew/.../go/1.27.1`); `GOPATH=~/go`
   currently empty.
 - Java — OpenJDK via Homebrew (`openjdk`).
-- Python 3.14 — Homebrew `python@3.14` (system `python3` is 3.14.7, PEP 668
+- Python 3.14 — Homebrew `python@3.14` (system `python3` is 3.14.9, PEP 668
   externally-managed → use a venv/uv, never bare `pip install`).
 - Node v26.8.2 / npm 11.19.1 — **Hermes-managed** (`~/.local/bin/node`,
   symlinked to `~/.hermes/node`). Global npm packages install into
@@ -28,8 +29,8 @@ before upgrading it, or you'll break a symlink / leave an orphan.
 
 ## Homebrew — top-level (`brew leaves`)
 
-`berkeley-db@5 fastfetch glances glew glfw go gum lazygit libxpm openjdk qt
-ripgrep rust sdl2_image sdl2_ttf shellcheck starship superfile unzip zlib`
+`fastfetch glances glew glfw go gum lazygit libxpm openjdk patchelf qt ripgrep
+rust sdl2_image sdl2_ttf shellcheck starship superfile`
 
 Highlights: the full **Qt6 stack** (`qt`, ~20 `qt*` formulae — used by the gui
 agent), **mesa/ffmpeg/llvm** (transitive for the graphics stack), plus CLI
@@ -55,7 +56,7 @@ directory end". tealdeer ≥ 1.8.0 downloads from the GitHub releases asset.
 
 ## uv tools (`uv tool list`)
 
-- `browser-use` v0.13.10 (→ `browser`, `browser-use`, `browseruse`, …)
+- `huggingface-hub` v2.2.0 (→ `hf`, `tiny-agents`)
 - `llmdoc` v0.3.1
 - `markitdown-mcp` v0.0.1a7
 
@@ -65,6 +66,14 @@ directory end". tealdeer ≥ 1.8.0 downloads from the GitHub releases asset.
   installed via `rocm-hip-sdk` (+ `cmake`, `ninja-build`) from
   `repo.radeon.com/rocm/apt/latest`, pinned above `universe` in
   `/etc/apt/preferences.d/rocm.pref`. For the RX 9070 XT (`gfx1201`).
+- **Post-26.04 upgrade**: the `repo.radeon.com` apt source was disabled by the
+  release upgrade (`/etc/apt/sources.list.d/rocm.list` → `rocm.list.disabled`;
+  it couldn't be auto-migrated to a `.sources` file and still points at
+  `noble`). The installed 7.2.4 packages still work — verified 2026-12-24 that
+  `rocminfo`/`rocm-smi` detect the RX 9070 XT (DID `0x7550`, DRM 3.64). No
+  ROCm updates arrive until the source is re-enabled; AMD has not published a
+  26.04 (`resolute`) build yet (`repo.radeon.com/rocm/apt/latest/dists/` lists
+  only `noble/`). See `../AI_DOCs/07-local-llm.md`.
 - **llama.cpp** — built from source at `~/llama.cpp` (`GGML_HIP=ON`,
   `gfx1201`); binaries in `~/llama.cpp/build/bin/` (`llama-server`,
   `llama-cli`, `llama-bench`).
@@ -112,7 +121,7 @@ Full details (install, tuning, OpenCode wiring): `../AI_DOCs/07-local-llm.md`.
 
 User apps: `discord`, `firefox`, `ghostty` (terminal), `marktext` (markdown
 editor), `thunderbird`, `bash-language-server`. Plus snap bases/runtimes
-(`core20/22/24`, `mesa-2404`, `gnome-*-2204/2404`, `gtk-common-themes`,
+(`core20/22/24/26`, `mesa-2404`, `gnome-*-2204/2404`, `gtk-common-themes`,
 `snapd`, `firmware-updater`).
 
 ## flatpak
@@ -121,7 +130,7 @@ editor), `thunderbird`, `bash-language-server`. Plus snap bases/runtimes
 
 ## apt — notable manually-installed packages
 
-Grouped (full manual list is 117 packages):
+Grouped (full manual list is 110 packages):
 
 - **Desktop env**: `kubuntu-desktop`, `kubuntu-wallpapers`, `kde-config-fcitx5`.
 - **Terminals/editors/launchers**: `alacritty`, `yakuake`, `micro`, `rofi`.

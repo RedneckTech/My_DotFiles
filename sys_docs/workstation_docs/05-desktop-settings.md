@@ -2,9 +2,10 @@
 
 ## Environment
 
-- **KDE Plasma 5.27.12** (Kubuntu `kubuntu-desktop`), Qt 5.15.13, KF 5.115.0.
-- **X11** session (not Wayland), WM **kwin**.
-- 3× 2560×1440 monitors: `DisplayPort-1`, `DisplayPort-2` (primary), `HDMI-A-0`.
+- **KDE Plasma 6.6.7** (Kubuntu `kubuntu-desktop`), Qt 6.10.2, KF 6.24.0.
+- **Wayland** session (not X11), compositor **kwin_wayland**.
+- 3× 2560×1440 monitors (Wayland KScreen names, left→right): `HDMI-A-1`,
+  `DP-3`, `DP-2`.
 
 ## Keybindings
 

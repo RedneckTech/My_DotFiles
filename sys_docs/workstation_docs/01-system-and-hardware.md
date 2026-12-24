@@ -2,10 +2,11 @@
 
 ## OS
 
-- **Ubuntu 24.04.5 LTS** ("Noble Numbat"), ID `ubuntu`, ID_LIKE `debian`.
-- Kernel **7.0.0-31-generic** (`#31~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC`,
-  x86_64) — the Ubuntu HWE kernel; `PREEMPT_DYNAMIC` (desktop-lowlatency
-  preemption available via `preempt=full`).
+- **Ubuntu 26.04.1 LTS** ("Resolute Raccoon"), ID `ubuntu`, ID_LIKE `debian`
+  (release-upgraded from 24.04 "Noble Numbat" on 2026-12-24).
+- Kernel **7.0.0-56-generic** (`#56-Ubuntu SMP PREEMPT_DYNAMIC`, x86_64) —
+  the Ubuntu 26.04 HWE kernel (`linux-generic-hwe-26.04`); `PREEMPT_DYNAMIC`
+  (desktop-lowlatency preemption available via `preempt=full`).
 - Hostname: `jacob-x570aorusultra`. Machine ID `7553d15a…`.
 - User: `jpfeiff` (UID 1000), in groups `sudo`, `adm`, `libvirt`, `plugdev`,
   `sambashare`, `dip`, `cdrom`, `lpadmin`, plus `render` and `video` (ROCm
@@ -27,8 +28,8 @@
 ## GPU
 
 - AMD **Radeon RX 9070 XT** (RDNA4, `gfx1201`), ASUS board, **16 GB** VRAM.
-- Driver: open-source Mesa **radeonsi** + kernel `amdgpu`; LLVM 20.1.2;
-  DRM 3.64. Works over X11 (Plasma x11 session).
+- Driver: open-source Mesa **radeonsi** + kernel `amdgpu`; Mesa **26.2.4**,
+  LLVM **23.1.1**; DRM 3.64. Works over **Wayland** (Plasma wayland session).
 - Also present: `mesa-vulkan-drivers` (apt) and Homebrew `mesa` — two Mesa
   installs coexist; the rendering stack resolves to the one on the lib path.
 - Monitoring tools installed: `nvtop` (built from source, see below), `radeontop`,
@@ -66,8 +67,10 @@
 
 ## Desktop environment
 
-- **KDE Plasma 5.27.12**, Qt 5.15.13, KDE Frameworks 5.115.0 — installed via
-  the `kubuntu-desktop` meta-package.
-- Session: **X11** (`XDG_SESSION_TYPE=x11`), window manager **kwin**.
-- 3 monitors, all 2560×1440: `DisplayPort-1`, `DisplayPort-2` (primary),
-  `HDMI-A-0`.
+- **KDE Plasma 6.6.7**, Qt 6.10.2, KDE Frameworks 6.24.0 — installed via
+  the `kubuntu-desktop` meta-package (upgraded from Plasma 5.27 / Qt 5.15 by
+  the 26.04 release upgrade).
+- Session: **Wayland** (`XDG_SESSION_TYPE=wayland`), window manager
+  **kwin_wayland** (the X11 `kwin_x11` binary is no longer installed).
+- 3 monitors, all 2560×1440 (Wayland KScreen names, left→right): `HDMI-A-1`,
+  `DP-3`, `DP-2`.
