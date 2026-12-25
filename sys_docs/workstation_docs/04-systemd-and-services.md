@@ -8,6 +8,7 @@ Sound is PipeWire/WirePlumber; virtualization via libvirt.
 | Unit | Purpose |
 |------|---------|
 | `llmdoc-serve.service` | Serves the LLMDoc `.llms.txt` files at `127.0.0.1:8099` (the AI docs pipeline — see `../AI_DOCs/03-llmdoc-pipeline.md`). Installed but **not auto-enabled**. |
+| `cliphist.service` | Clipboard history daemon — runs the built `~/.local/bin/wl-paste --watch cliphist store` (wl-clipboard 2.3.0, for KWin's `ext-data-control-v1`) — backs the rofi clipboard picker (Mod1+v). |
 | `pipewire.service` / `pipewire-pulse.service` / `wireplumber.service` | Audio stack (replaces PulseAudio/ALSA brokers). |
 | `plasma-kcminit.service` / `plasma-ksmserver.service` / `plasma-plasmashell.service` / `plasma-kwin_wayland.service` / `plasma-kded6.service` | KDE Plasma 6 session bring-up (kwin on Wayland; kded6 replaces kded5). |
 | `kde-baloo.service` | KDE file-content indexer (Baloo). |

@@ -17,6 +17,7 @@ Two layers, be careful not to collide them:
 ```
 Mod1 + w        rofi -show window
 Mod1 + r        rofi -show run
+Mod1 + v        clipboard history (cliphist | rofi -dmenu | wl-copy)
 Mod1 + g        open ghostty
 Mod1 + a        open alacritty
 control+shift+q xbindkeys_show (the help overlay)

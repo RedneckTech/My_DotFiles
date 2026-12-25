@@ -72,6 +72,10 @@
 "rofi -show run"
 	Mod1 + r
 
+# Clipboard history (cliphist + rofi)
+"cliphist list | rofi -dmenu -display-columns 2 | cliphist decode | wl-copy"
+	Mod1 + v
+
 # Termanals
 "ghostty"
 	Mod1 + g

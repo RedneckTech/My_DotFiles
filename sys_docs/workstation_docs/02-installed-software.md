@@ -5,7 +5,7 @@ before upgrading it, or you'll break a symlink / leave an orphan.
 
 | Manager | Prefix / scope | Notes |
 |---------|---------------|-------|
-| **apt** (`dpkg`) | system | 110 manually-installed packages (the base + user apps) |
+| **apt** (`dpkg`) | system | 114 manually-installed packages (the base + user apps) |
 | **ROCm** (AMD apt repo) | `/opt/rocm-7.2.4` | HIP SDK 7.2.4, `repo.radeon.com` pinned above `universe` (local LLM compute) |
 | **Homebrew** | `/home/linuxbrew/.linuxbrew` | 259 formulae (18 top-level; the Qt6/mesa/ffmpeg stack lives here) |
 | **snap** | `/snap` | 6 user apps + bases |
@@ -128,14 +128,34 @@ editor), `thunderbird`, `bash-language-server`. Plus snap bases/runtimes
 
 - `org.libretro.RetroArch` (game emulator frontend).
 
+## Clipboard history (cliphist + rofi)
+
+- `cliphist` 0.5.0 (apt) + `wl-clipboard` — Wayland clipboard history, picked
+  via rofi on Mod1+v. Daemon: `cliphist.service` (systemd user unit) running
+  `wl-paste --watch cliphist store`.
+- **wl-clipboard is built from source at 2.3.0** (tag `v2.3.0`, meson), installed
+  to `~/.local/bin` and shadowing apt's 2.2.1. Ubuntu 26.04 ships 2.2.1, which
+  only speaks the wlroots `wlr-data-control` protocol; KWin implements
+  `ext-data-control-v1` instead, and wl-clipboard only supports that from 2.3.0
+  onward. With 2.2.1, `wl-paste --watch` dies with "Watch mode requires a
+  compositor that supports the wlroots data-control protocol". Build:
+  `meson setup build --prefix=$HOME/.local -Dfishcompletiondir=no && ninja -C
+  build install` (needs `meson` + `wayland-protocols` >= 1.39 from apt; the
+  ext-data-control XML comes from the system `wayland-protocols` 1.47 package,
+  not the bundled 1.24 subproject fallback).
+- Picker command: `cliphist list | rofi -dmenu -display-columns 2 | cliphist
+  decode | wl-copy`. The service uses the built `~/.local/bin/wl-paste` by
+  absolute path (systemd's user PATH doesn't include `~/.local/bin`).
+
 ## apt — notable manually-installed packages
 
-Grouped (full manual list is 110 packages):
+Grouped (full manual list is 114 packages):
 
 - **Desktop env**: `kubuntu-desktop`, `kubuntu-wallpapers`, `kde-config-fcitx5`.
 - **Terminals/editors/launchers**: `alacritty`, `yakuake`, `micro`, `rofi`.
 - **Dev tooling**: `shellcheck`, `shfmt`, `python3-pylsp`, `clangd`, `stow`,
-  `eza`, `zoxide`, `fzf`, `nala`, `cmake`, `ninja-build`.
+  `eza`, `zoxide`, `fzf`, `nala`, `cmake`, `ninja-build`, `meson`,
+  `wayland-protocols`.
 - **FPGA/Verilog**: `iverilog` (12.0), `verilator` (5.020).
 - **BBS/3270**: `x3270`, `c3270`.
 - **Media/gaming**: `vlc`, `steam:i386`, `qpittorrent`, emulators via flatpak
@@ -153,6 +173,8 @@ Grouped (full manual list is 110 packages):
 - **Security/util**: `clamav`, `mokutil`, `htop`, `tree`.
 - **CLI niceties** (also some via brew): `fzf`, `ripgrep`, `eza`, `zoxide`,
   `gum`, `lazygit`, `superfile`.
+- **Clipboard (Wayland)**: `cliphist`, `wl-clipboard` — rofi picker on Mod1+v
+  (see "Clipboard history" below).
 
 ## Language servers (LSP) present
 
