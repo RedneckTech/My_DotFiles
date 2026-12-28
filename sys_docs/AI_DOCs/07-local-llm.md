@@ -149,6 +149,15 @@ of `q8_0`, swapping q8_0→q4_0 is what buys the room for Q5_K_M/Q6_K at 64K.
 For Q6_K as the daily driver, drop `-c` to `32768` (KV halves again, ~1.8 GiB
 saved) so the ~0.1 GiB margin isn't a coin flip with long prompts.
 
+**KV cache in system RAM (`-nkvo`)**: `LLM_NKVO=1 ~/bin/llm -s` passes `-nkvo`
+to llama-server, which keeps the KV cache in host RAM instead of VRAM. Tested
+2026-12-28 with Q5_K_M + `q8_0` KV at 64K: process VRAM dropped 14.37 → 10.16
+GB (with q4_0 KV: 14.32 → 10.8 GB), but attention then runs on CPU and reads
+the KV over PCIe — generation fell from ~48 → ~25 t/s at 2K context and
+~32 → ~10 t/s at 14K context (prompt processing 14K: 1526 → 1224 t/s). Only
+worth it if you need the VRAM headroom (e.g. Q6_K with q8_0 KV or a much
+bigger context) and can accept the throughput loss; default is KV in VRAM.
+
 ## OpenCode integration
 
 `llamacpp` provider in `opencode.jsonc` (`npm: @ai-sdk/openai-compatible`,
