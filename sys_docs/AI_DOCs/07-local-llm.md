@@ -10,8 +10,8 @@ third provider alongside Zen and Go.
 - ROCm **7.2.4** (`/opt/rocm-7.2.4`, symlink `/opt/rocm` → `/etc/alternatives/rocm`);
   HIP runtime + hipBLAS/rocBLAS, HIP clang 22. Userspace only — the kernel
   `amdgpu` driver was already loaded, no `amdgpu-install`/dkms.
-  **Currently purged** (see "26.04 upgrade status") — reinstall via
-  `sudo bash ~/ai/reinstall-rocm.sh` before running the server.
+  (Reinstalled 2026-12-28 after the Dec 24 autoremove purge; the noble build's
+  `lld` needs `~/ai/rocm-compat` for builds — see below.)
 - Requires the `render` group (and `video`) on the user account to open
   `/dev/kfd`. `jpfeiff` is a member via `sudo usermod -aG render,video jpfeiff`.
 
@@ -41,31 +41,47 @@ it couldn't be auto-migrated to a `.sources` file; it still points at `noble`.
 The release upgrade also dropped the ROCm metapackages (`rocm-hip-sdk`,
 `rocm-hip-runtime`, `rocm-hip-libraries`, …) as obsolete, which orphaned every
 ROCm library — and `apt autoremove` on 2026-12-24 **purged the entire ROCm
-userspace**, including `/opt/rocm`. So ROCm is NOT installed right now and
-`llama-server` fails to start (`libhipblas.so.3` / `librocblas.so.5` /
-`libamdhip64.so.7` not found). AMD has not yet published a 26.04 build:
-`repo.radeon.com/rocm/apt/latest/dists/` currently lists only `noble/`, so the
-source can't simply be re-pointed at `resolute`. Reinstall the noble 7.2.4
-userspace with `sudo bash ~/ai/reinstall-rocm.sh` (re-enables `rocm.list`,
+userspace**, including `/opt/rocm`. Reinstalled 2026-12-28 with
+`sudo bash ~/ai/reinstall-rocm.sh` (re-enables `rocm.list` pointing at `noble`,
 installs `rocm-hip-sdk`, marks the lib packages manual so autoremove can't
-repeat), then verify with `rocminfo` and `~/bin/llm -s`. The
-`/etc/apt/preferences.d/rocm.pref` pin (priority 1001, origin
-`repo.radeon.com`) is still present but inert while the source is disabled.
+repeat). AMD has not published a 26.04 build yet:
+`repo.radeon.com/rocm/apt/latest/dists/` lists only `noble/`, so the source
+can't be re-pointed at `resolute`. Because the reinstalled stack is the noble
+build, `lld` needs two 24.04-era libraries on 26.04 — see the llama.cpp
+section and `~/ai/rocm-compat/`. The `/etc/apt/preferences.d/rocm.pref` pin
+(priority 1001, origin `repo.radeon.com`) is active again now the source is
+re-enabled.
 
 ## llama.cpp
 
-- Source: `~/llama.cpp` (`git clone --depth 1 https://github.com/ggml-org/llama.cpp.git`,
-  ggml 0.24.0).
-- Built with `GGML_HIP=ON`, `GPU_TARGETS=gfx1201`, Release, FlashAttention enabled:
+- Source: `~/llama.cpp`, shallow clone (`git clone --depth 1 https://github.com/ggml-org/llama.cpp.git`),
+  updated with `git fetch --depth 1 origin master && git reset --hard FETCH_HEAD`.
+  Current: `6a1e889` (2026-12-28), llama 1.2.0-dev / ggml 1.3.0, built with GCC 15.2.
+- Built with `GGML_HIP=ON`, `GPU_TARGETS=gfx1201`, `GGML_HIP_NO_VMM=ON`, Release.
+  FlashAttention is a runtime flag (`-fa on` in `start-llm.sh`), not a build option.
+- Use `~/ai/build-llama.sh` (does fetch/reset + configure + build + version
+  print). It exports the two env vars a build on 26.04 needs:
 
 ```bash
 export PATH=/opt/rocm/bin:$PATH
+export LD_LIBRARY_PATH="$HOME/ai/rocm-compat${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
   cmake -S ~/llama.cpp -B ~/llama.cpp/build -G Ninja \
-    -DGGML_HIP=ON -DGPU_TARGETS=gfx1201 -DCMAKE_BUILD_TYPE=Release \
+    -DGGML_HIP=ON -DGPU_TARGETS=gfx1201 -DGGML_HIP_NO_VMM=ON \
+    -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
 cmake --build ~/llama.cpp/build -- -j 16
 ```
+
+Why `LD_LIBRARY_PATH`: ROCm 7.2.4 is the noble build. Its
+`/opt/rocm-7.2.4/lib/llvm/bin/lld` links `libxml2.so.2` and `libicuuc.so.74`,
+which Ubuntu 26.04 no longer ships (it has `libxml2-16` / `libicu78`). Without
+them cmake fails with "HIP compiler is not able to compile a simple test
+program" (`lld: error while loading shared libraries: libxml2.so.2`).
+`~/ai/rocm-compat/` holds those two noble libraries (extracted from the noble
+`libxml2` + `libicu74` debs) — build-time only; the server does not need them
+at runtime. After a release upgrade, also `rm -rf build` before reconfiguring:
+a stale `build.ninja` pointed at gcc-13's `/usr/lib/gcc/x86_64-linux-gnu/13/libgomp.so`.
 
 Binaries land in `~/llama.cpp/build/bin/` (`llama-server`, `llama-cli`,
 `llama-bench`).
@@ -84,6 +100,9 @@ Binaries land in `~/llama.cpp/build/bin/` (`llama-server`, `llama-cli`,
   active in the calling shell (prevents silent CPU-only fallback).
 - `~/bin/llm` — start/stop wrapper: `llm -s` / `llm -k` (background + pidfile
   + health-check wait). Logs to `~/.local/state/llama-server/server.log`.
+- `~/ai/reinstall-rocm.sh` — reinstalls the noble ROCm 7.2.4 userspace (run
+  with `sudo bash`); `~/ai/build-llama.sh` — update + rebuild llama.cpp with
+  the right env (see the llama.cpp section).
 
 Tuning baked into `start-llm.sh`:
 
@@ -96,8 +115,12 @@ Tuning baked into `start-llm.sh`:
 | `--host --port` | `127.0.0.1:8080` | `LLM_HOST`/`LLM_PORT` override |
 | `--alias` | `qwen-coder` | model id exposed via `/v1/models` |
 
-Measured (llama-bench, 14B Q4_K_M, all layers GPU): **~2229 t/s** prompt
-processing, **~55 t/s** generation.
+Measured (llama-bench, 14B Q4_K_M, all layers GPU, `-fa on -ctk q8_0 -ctv q8_0`,
+2026-12-28, build `6a1e889`): **1998 t/s** pp512, **54.7 t/s** tg128.
+Server path: ~1725 t/s prompt on a 2K-token prompt, ~50 t/s generation.
+(The server log line "Flash Attention over K/V rows not supported, set to
+disabled" is a separate fused-KV-rows optimization being off — FlashAttention
+itself stays on; llama-bench confirms `fa=1`.)
 
 ### Context size note
 

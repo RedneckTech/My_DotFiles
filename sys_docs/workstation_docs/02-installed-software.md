@@ -70,15 +70,17 @@ directory end". tealdeer ≥ 1.8.0 downloads from the GitHub releases asset.
   release upgrade (`/etc/apt/sources.list.d/rocm.list` → `rocm.list.disabled`;
   it couldn't be auto-migrated to a `.sources` file and still points at
   `noble`). The upgrade also dropped the ROCm metapackages as obsolete, and
-  `apt autoremove` (2026-12-24 21:20) then purged the whole ROCm userspace —
-  `/opt` no longer exists, so llama.cpp currently cannot start. Reinstall with
-  `sudo bash ~/ai/reinstall-rocm.sh` (noble 7.2.4 build; script re-enables the
-  source and marks the libs manual). AMD has not published a 26.04
-  (`resolute`) build yet (`repo.radeon.com/rocm/apt/latest/dists/` lists only
-  `noble/`). See `../AI_DOCs/07-local-llm.md`.
+  `apt autoremove` (2026-12-24 21:20) purged the whole ROCm userspace. It was
+  reinstalled 2026-12-28 with `sudo bash ~/ai/reinstall-rocm.sh` (noble 7.2.4
+  build; re-enables the source and marks the libs manual). The noble `lld`
+  needs two pre-26.04 libs (`libxml2.so.2`, `libicu*.so.74`) at build time —
+  kept in `~/ai/rocm-compat/`. AMD has not published a 26.04 (`resolute`)
+  build yet (`repo.radeon.com/rocm/apt/latest/dists/` lists only `noble/`).
+  See `../AI_DOCs/07-local-llm.md`.
 - **llama.cpp** — built from source at `~/llama.cpp` (`GGML_HIP=ON`,
-  `gfx1201`); binaries in `~/llama.cpp/build/bin/` (`llama-server`,
-  `llama-cli`, `llama-bench`).
+  `GGML_HIP_NO_VMM=ON`, `gfx1201`); binaries in `~/llama.cpp/build/bin/`
+  (`llama-server`, `llama-cli`, `llama-bench`). Rebuild/update:
+  `~/ai/build-llama.sh`.
 - **Model**: `/media/jpfeiff/NeonDrive/DevZone/Ai_Models/qwen2.5-coder-14b-instruct-q4_k_m.gguf` (8.99 GB).
 - **Scripts** (plain files, not in the dotfiles repo): `~/ai/start-llm.sh`
   (server launch, tuned flags) and `~/bin/llm` (`llm -s` / `llm -k`).
