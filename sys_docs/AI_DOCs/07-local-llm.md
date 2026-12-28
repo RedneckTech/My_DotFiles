@@ -101,6 +101,12 @@ HDD). 14.77B params each:
 Select another quant with `LLM_MODEL=… ~/bin/llm -s` (or edit the default in
 `start-llm.sh`).
 
+Downloads: `~/bin/hf-get <repo> [file…]` (alias for `hf download` with the
+user's stored HF token auto-applied, `HF_XET_HIGH_PERFORMANCE=1`, longer
+timeouts; single files land in `Ai_Models/`, whole repos in
+`Ai_Models/<repo>/`; `--bg` runs it backgrounded with a log). ~4 MB/s is this
+box's WiFi ceiling — parallel connections were slower, don't bother.
+
 ## Scripts (NOT in the dotfiles repo — plain files)
 
 - `~/ai/start-llm.sh` — launches `llama-server` with the tuned flags below.
