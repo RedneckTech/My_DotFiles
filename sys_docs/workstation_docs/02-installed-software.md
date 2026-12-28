@@ -69,15 +69,17 @@ directory end". tealdeer ≥ 1.8.0 downloads from the GitHub releases asset.
 - **Post-26.04 upgrade**: the `repo.radeon.com` apt source was disabled by the
   release upgrade (`/etc/apt/sources.list.d/rocm.list` → `rocm.list.disabled`;
   it couldn't be auto-migrated to a `.sources` file and still points at
-  `noble`). The installed 7.2.4 packages still work — verified 2026-12-24 that
-  `rocminfo`/`rocm-smi` detect the RX 9070 XT (DID `0x7550`, DRM 3.64). No
-  ROCm updates arrive until the source is re-enabled; AMD has not published a
-  26.04 (`resolute`) build yet (`repo.radeon.com/rocm/apt/latest/dists/` lists
-  only `noble/`). See `../AI_DOCs/07-local-llm.md`.
+  `noble`). The upgrade also dropped the ROCm metapackages as obsolete, and
+  `apt autoremove` (2026-12-24 21:20) then purged the whole ROCm userspace —
+  `/opt` no longer exists, so llama.cpp currently cannot start. Reinstall with
+  `sudo bash ~/ai/reinstall-rocm.sh` (noble 7.2.4 build; script re-enables the
+  source and marks the libs manual). AMD has not published a 26.04
+  (`resolute`) build yet (`repo.radeon.com/rocm/apt/latest/dists/` lists only
+  `noble/`). See `../AI_DOCs/07-local-llm.md`.
 - **llama.cpp** — built from source at `~/llama.cpp` (`GGML_HIP=ON`,
   `gfx1201`); binaries in `~/llama.cpp/build/bin/` (`llama-server`,
   `llama-cli`, `llama-bench`).
-- **Model**: `~/models/qwen2.5-coder-14b-instruct-q4_k_m.gguf` (8.99 GB).
+- **Model**: `/media/jpfeiff/NeonDrive/DevZone/Ai_Models/qwen2.5-coder-14b-instruct-q4_k_m.gguf` (8.99 GB).
 - **Scripts** (plain files, not in the dotfiles repo): `~/ai/start-llm.sh`
   (server launch, tuned flags) and `~/bin/llm` (`llm -s` / `llm -k`).
 - **nvtop 3.3.2** — built from source at `~/nvtop` (tag `3.3.2`, `AMDGPU_SUPPORT=ON`)

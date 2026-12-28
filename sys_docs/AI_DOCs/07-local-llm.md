@@ -10,6 +10,8 @@ third provider alongside Zen and Go.
 - ROCm **7.2.4** (`/opt/rocm-7.2.4`, symlink `/opt/rocm` → `/etc/alternatives/rocm`);
   HIP runtime + hipBLAS/rocBLAS, HIP clang 22. Userspace only — the kernel
   `amdgpu` driver was already loaded, no `amdgpu-install`/dkms.
+  **Currently purged** (see "26.04 upgrade status") — reinstall via
+  `sudo bash ~/ai/reinstall-rocm.sh` before running the server.
 - Requires the `render` group (and `video`) on the user account to open
   `/dev/kfd`. `jpfeiff` is a member via `sudo usermod -aG render,video jpfeiff`.
 
@@ -36,13 +38,17 @@ The pin is the one non-obvious step: without it, Ubuntu's `rocminfo` 5.7.1 /
 The 24.04 → 26.04 release upgrade **disabled the ROCm apt source**:
 `/etc/apt/sources.list.d/rocm.list` was renamed `rocm.list.disabled` because
 it couldn't be auto-migrated to a `.sources` file; it still points at `noble`.
-The installed 7.2.4 (noble-built) packages remain on the system and still
-work — verified after the upgrade that `rocminfo`/`rocm-smi` detect the RX
-9070 XT (DID `0x7550`, DRM 3.64). AMD has not yet published a 26.04 build:
+The release upgrade also dropped the ROCm metapackages (`rocm-hip-sdk`,
+`rocm-hip-runtime`, `rocm-hip-libraries`, …) as obsolete, which orphaned every
+ROCm library — and `apt autoremove` on 2026-12-24 **purged the entire ROCm
+userspace**, including `/opt/rocm`. So ROCm is NOT installed right now and
+`llama-server` fails to start (`libhipblas.so.3` / `librocblas.so.5` /
+`libamdhip64.so.7` not found). AMD has not yet published a 26.04 build:
 `repo.radeon.com/rocm/apt/latest/dists/` currently lists only `noble/`, so the
-source can't simply be re-pointed at `resolute`. Until AMD ships 26.04, keep
-the existing packages (no updates will arrive) or re-enable the source as a
-`.sources` file pointing at `noble` to keep receiving 7.2.4 updates. The
+source can't simply be re-pointed at `resolute`. Reinstall the noble 7.2.4
+userspace with `sudo bash ~/ai/reinstall-rocm.sh` (re-enables `rocm.list`,
+installs `rocm-hip-sdk`, marks the lib packages manual so autoremove can't
+repeat), then verify with `rocminfo` and `~/bin/llm -s`. The
 `/etc/apt/preferences.d/rocm.pref` pin (priority 1001, origin
 `repo.radeon.com`) is still present but inert while the source is disabled.
 
@@ -66,8 +72,10 @@ Binaries land in `~/llama.cpp/build/bin/` (`llama-server`, `llama-cli`,
 
 ## Model
 
-- `~/models/qwen2.5-coder-14b-instruct-q4_k_m.gguf` (8.99 GB, Q4_K_M,
-  14.77 B params) — Qwen's official GGUF from Hugging Face.
+- `/media/jpfeiff/NeonDrive/DevZone/Ai_Models/qwen2.5-coder-14b-instruct-q4_k_m.gguf`
+  (8.99 GB, Q4_K_M, 14.77 B params) — Qwen's official GGUF from Hugging Face.
+  Moved off `~/models/` to the NeonDrive HDD (in the shared `Ai_Models/`
+  directory with the other HF downloads); `start-llm.sh` points at this path.
 
 ## Scripts (NOT in the dotfiles repo — plain files)
 
