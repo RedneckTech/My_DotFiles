@@ -81,7 +81,11 @@ directory end". tealdeer ≥ 1.8.0 downloads from the GitHub releases asset.
   `GGML_HIP_NO_VMM=ON`, `gfx1201`); binaries in `~/llama.cpp/build/bin/`
   (`llama-server`, `llama-cli`, `llama-bench`). Rebuild/update:
   `~/ai/build-llama.sh`.
-- **Model**: `/media/jpfeiff/NeonDrive/DevZone/Ai_Models/qwen2.5-coder-14b-instruct-q4_k_m.gguf` (8.99 GB).
+- **Models** (Qwen2.5-Coder-14B-Instruct, 14.77 B params, in
+  `/media/jpfeiff/NeonDrive/DevZone/Ai_Models/`): `qwen2.5-coder-14b-instruct-q5_k_m.gguf`
+  (9.79 GiB, default), `…-q6_k.gguf` (11.29 GiB), `…-q4_k_m.gguf` (8.37 GiB,
+  previous default). Server runs 64K ctx with `q4_0` KV cache (Q5_K_M fits with
+  ~1.5 GiB VRAM to spare; Q6_K fits at ~15.68 GB, only ~0.1 GB spare).
 - **Scripts** (plain files, not in the dotfiles repo): `~/ai/start-llm.sh`
   (server launch, tuned flags) and `~/bin/llm` (`llm -s` / `llm -k`).
 - **nvtop 3.3.2** — built from source at `~/nvtop` (tag `3.3.2`, `AMDGPU_SUPPORT=ON`)

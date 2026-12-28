@@ -86,12 +86,20 @@ a stale `build.ninja` pointed at gcc-13's `/usr/lib/gcc/x86_64-linux-gnu/13/libg
 Binaries land in `~/llama.cpp/build/bin/` (`llama-server`, `llama-cli`,
 `llama-bench`).
 
-## Model
+## Models
 
-- `/media/jpfeiff/NeonDrive/DevZone/Ai_Models/qwen2.5-coder-14b-instruct-q4_k_m.gguf`
-  (8.99 GB, Q4_K_M, 14.77 B params) — Qwen's official GGUF from Hugging Face.
-  Moved off `~/models/` to the NeonDrive HDD (in the shared `Ai_Models/`
-  directory with the other HF downloads); `start-llm.sh` points at this path.
+All in `/media/jpfeiff/NeonDrive/DevZone/Ai_Models/` (Qwen's official GGUF repo,
+`Qwen/Qwen2.5-Coder-14B-Instruct-GGUF`; moved off `~/models/` to the NeonDrive
+HDD). 14.77B params each:
+
+| File (`qwen2.5-coder-14b-instruct-…`) | Size | bpw | Notes |
+|------|------|-----|-------|
+| `…-q5_k_m.gguf` | 9.79 GiB | 5.69 | **default** (`start-llm.sh`), 378 tensors: Q5_K + Q6_K output/embed |
+| `…-q6_k.gguf` | 11.29 GiB | 6.56 | all non-F32 tensors at Q6_K; fits 64K only barely — see note |
+| `…-q4_k_m.gguf` | 8.37 GiB | 4.87 | previous default; still present as a fallback |
+
+Select another quant with `LLM_MODEL=… ~/bin/llm -s` (or edit the default in
+`start-llm.sh`).
 
 ## Scripts (NOT in the dotfiles repo — plain files)
 
@@ -111,23 +119,35 @@ Tuning baked into `start-llm.sh`:
 | `-ngl` | `99` | all layers in VRAM |
 | `-fa` | `on` | flash attention |
 | `-c` | `65536` | 64K context (see note below) |
-| `--cache-type-k/v` | `q8_0` | quantized KV cache, fits more in VRAM |
+| `--cache-type-k/v` | `q4_0` | quantized KV cache (q8_0 no longer fits with the bigger models; see note) |
 | `--host --port` | `127.0.0.1:8080` | `LLM_HOST`/`LLM_PORT` override |
 | `--alias` | `qwen-coder` | model id exposed via `/v1/models` |
 
 Measured (llama-bench, 14B Q4_K_M, all layers GPU, `-fa on -ctk q8_0 -ctv q8_0`,
 2026-12-28, build `6a1e889`): **1998 t/s** pp512, **54.7 t/s** tg128.
-Server path: ~1725 t/s prompt on a 2K-token prompt, ~50 t/s generation.
+Server path (2026-12-28, 64K ctx, q4_0 KV, 64-token generations): Q5_K_M
+**~48 t/s** gen, Q6_K **~43 t/s** gen; 2K-token prompt ~1725 t/s on Q4_K_M.
 (The server log line "Flash Attention over K/V rows not supported, set to
 disabled" is a separate fused-KV-rows optimization being off — FlashAttention
 itself stays on; llama-bench confirms `fa=1`.)
 
-### Context size note
+### Context / VRAM budget note
 
 OpenCode's build agent sends a ~26K-token prompt (all 11 MCP tool definitions
-+ the superpowers plugin), which overflows a 16K server context. 64K works but
-pushes VRAM to ~99% at idle (8.4 GB model + q8_0 KV). If it OOMs on long
-sessions, drop `-c` to `32768`, or quantize the KV cache harder (`q4_0`).
++ the superpowers plugin), which overflows a 16K server context. 64K context
+with a quantized KV cache is what fits the 16 GB card — server process VRAM
+(2026-12-28, `-c 65536 --cache-type-k/v q4_0`):
+
+| model | process VRAM | headroom on 16 GB |
+|-------|-------------:|------------------:|
+| Q4_K_M (8.37 GiB) + q8_0 KV | ~15.0 GiB | ~1 GiB (old config) |
+| Q5_K_M (9.79 GiB) + q4_0 KV | **14.37 GB** | ~1.5 GiB — default |
+| Q6_K (11.29 GiB) + q4_0 KV | 15.68 GB | ~0.1 GiB — fits, but only just |
+
+Because `q4_0` V-cache needs FlashAttention and the KV cache is half the size
+of `q8_0`, swapping q8_0→q4_0 is what buys the room for Q5_K_M/Q6_K at 64K.
+For Q6_K as the daily driver, drop `-c` to `32768` (KV halves again, ~1.8 GiB
+saved) so the ~0.1 GiB margin isn't a coin flip with long prompts.
 
 ## OpenCode integration
 
