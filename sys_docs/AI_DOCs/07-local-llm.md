@@ -98,6 +98,12 @@ HDD). 14.77B params each:
 | `…-q6_k.gguf` | 11.29 GiB | 6.56 | all non-F32 tensors at Q6_K; fits 64K only barely — see note |
 | `…-q4_k_m.gguf` | 8.37 GiB | 4.87 | previous default; still present as a fallback |
 
+Also stored (uncensored / abliterated mirror, bartowski imatrix quant):
+
+| File | Size | bpw | Notes |
+|------|------|-----|-------|
+| `Qwen2.5-Coder-14B-Instruct-abliterated-Q6_K_L.gguf` | 11.64 GiB | 6.77 | Q6_K with `token_embd` + `output` at Q8_0 (336 Q6_K + 2 Q8_0). GGUF declares `n_ctx_train = 32768` (not 131072), so llama-server caps 64K → 32K and it loads at ~14.78 GiB process VRAM with q4_0 KV. From `bartowski/Qwen2.5-Coder-14B-Instruct-abliterated-GGUF`. |
+
 Select another quant with `LLM_MODEL=… ~/bin/llm -s` (or edit the default in
 `start-llm.sh`).
 
